@@ -1,545 +1,374 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Personal Knowledge Graph - User Memory Context v3.0</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Engineer & Product Strategist</title>
+    <meta name="description" content="Portfolio of an Elite Cloudflare Platform Engineer, UI/UX Designer, and HTML5 Game Developer.">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Vis.js for Network Graph -->
-    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
-    
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- Custom Tailwind Configuration -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        dark: '#0f172a',
-                        darker: '#020617',
-                        primary: '#3b82f6',
-                        accent: '#8b5cf6'
+                        brand: {
+                            50: '#fff8ed',
+                            100: '#ffefd6',
+                            500: '#f59e0b', // Amber/Cloudflare-ish Orange
+                            600: '#d97706',
+                            900: '#78350f',
+                        },
+                        dark: {
+                            900: '#0f172a', // Slate 900
+                            800: '#1e293b', // Slate 800
+                            700: '#334155', // Slate 700
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
                     }
                 }
             }
         }
     </script>
-    
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
     <style>
         body {
-            margin: 0;
-            padding: 0;
-            overflow: hidden; 
-            overscroll-behavior-y: none;
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
         }
-        #network-graph {
-            width: 100%;
-            height: 100%;
-            background-color: #0f172a; 
+        .font-mono {
+            font-family: 'Fira Code', monospace;
         }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
-        
-        /* Mobile Bottom Sheet specific styles */
-        .bottom-sheet-open { transform: translateY(0%); }
-        .sidebar-open { transform: translateX(0%); }
-        
-        /* Loading Overlay */
-        #loading-overlay {
-            transition: opacity 0.5s ease;
+        /* Custom Scrollbar for a premium feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f59e0b;
+        }
+        /* Subtle glow effect */
+        .glow-effect {
+            box-shadow: 0 0 40px -10px rgba(245, 158, 11, 0.15);
         }
     </style>
 </head>
-<body class="bg-darker text-slate-200 h-screen w-screen flex flex-col font-sans">
+<body class="antialiased selection:bg-brand-500 selection:text-white flex flex-col min-h-screen">
 
-    <!-- Top Navigation -->
-    <nav class="bg-dark border-b border-slate-800 p-3 md:p-4 flex justify-between items-center z-30 shrink-0">
-        <div class="flex items-center gap-3">
-            <!-- Mobile Menu Toggle -->
-            <button id="menu-btn" class="md:hidden text-slate-300 hover:text-white p-1">
-                <i data-lucide="menu" class="w-6 h-6"></i>
-            </button>
-            <i data-lucide="network" class="text-primary w-5 h-5 md:w-6 md:h-6"></i>
-            <h1 class="text-lg md:text-xl font-bold tracking-tight text-white">Neural<span class="text-primary">Sync</span></h1>
-            <span class="hidden md:inline-block bg-slate-800 text-xs px-2 py-1 rounded-full text-slate-400 ml-2 border border-slate-700">v3.0 (Deep Memory)</span>
-        </div>
-        <div class="flex items-center gap-2 md:gap-4 text-xs md:text-sm">
-            <div class="flex items-center gap-1 md:gap-2 bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
-                <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                <span class="text-slate-300 hidden sm:inline font-medium">Nodes: 30</span>
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 top-0 transition-all duration-300 backdrop-blur-md bg-dark-900/80 border-b border-dark-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="terminal" class="text-brand-500 w-8 h-8"></i>
+                    <span class="font-bold text-xl tracking-tight">DEV<span class="text-brand-500">.</span>OP</span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#expertise" class="text-gray-300 hover:text-brand-500 transition-colors text-sm font-medium tracking-wide">Expertise</a>
+                    <a href="#philosophy" class="text-gray-300 hover:text-brand-500 transition-colors text-sm font-medium tracking-wide">Philosophy</a>
+                    <a href="#projects" class="text-gray-300 hover:text-brand-500 transition-colors text-sm font-medium tracking-wide">Work</a>
+                    <a href="#contact" class="bg-brand-500 hover:bg-brand-600 text-white px-5 py-2.5 rounded-md font-medium transition-all transform hover:-translate-y-0.5 shadow-lg shadow-brand-500/25">Let's Talk</a>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button class="text-gray-300 hover:text-white p-2">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
             </div>
-            <button class="bg-primary hover:bg-blue-600 text-white px-3 py-1.5 md:px-4 md:py-2 rounded-md transition-colors flex items-center gap-2 text-xs md:text-sm">
-                <i data-lucide="download" class="w-4 h-4"></i> <span class="hidden sm:inline">Export</span>
-            </button>
         </div>
     </nav>
 
-    <!-- Overlay Backdrop for Mobile -->
-    <div id="mobile-backdrop" class="fixed inset-0 bg-black/60 z-40 hidden transition-opacity opacity-0 md:hidden"></div>
+    <!-- Hero Section -->
+    <main class="flex-grow pt-32 pb-20 lg:pt-48 lg:pb-32 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto flex flex-col justify-center items-start relative">
+        <!-- Decorative background element -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-500/5 rounded-full blur-[100px] -z-10 pointer-events-none"></div>
 
-    <!-- Main Workspace -->
-    <main class="flex-1 flex relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dark-800 border border-dark-700 text-brand-500 text-xs font-mono mb-6">
+            <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+            Available for SaaS Consulting & MVP Development
+        </div>
         
-        <!-- Sidebar (Quick Stats & Filters) -->
-        <aside id="left-sidebar" class="absolute md:relative inset-y-0 left-0 z-50 w-64 bg-dark border-r border-slate-800 p-5 flex flex-col gap-6 shrink-0 overflow-y-auto transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
-            <div class="flex justify-between items-center md:hidden mb-2">
-                <h2 class="text-white font-bold">Menu</h2>
-                <button id="close-menu-btn" class="text-slate-400 hover:text-white">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div>
-                <h2 class="text-xs uppercase tracking-wider text-slate-500 font-semibold mb-3">User Profile</h2>
-                <div class="flex items-center gap-3 bg-slate-800 p-3 rounded-lg border border-slate-700">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center font-bold text-white shadow-lg shrink-0">
-                        U
-                    </div>
-                    <div>
-                        <div class="font-medium text-white text-sm">SaaS Founder</div>
-                        <div class="text-[10px] text-slate-400">Location: Mawna, BD</div>
-                    </div>
-                </div>
-            </div>
-
-            <div>
-                <h2 class="text-xs uppercase tracking-wider text-slate-500 font-semibold mb-3">Graph Ontology</h2>
-                <ul class="space-y-3 text-sm">
-                    <li class="flex items-center gap-2 text-slate-300 cursor-default">
-                        <div class="w-3 h-3 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]"></div>
-                        Core Identity (5)
-                    </li>
-                    <li class="flex items-center gap-2 text-slate-300 cursor-default">
-                        <div class="w-3 h-3 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.8)]"></div>
-                        Business & Strategy (5)
-                    </li>
-                    <li class="flex items-center gap-2 text-slate-300 cursor-default">
-                        <div class="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"></div>
-                        Tech Stack (9)
-                    </li>
-                    <li class="flex items-center gap-2 text-slate-300 cursor-default">
-                        <div class="w-3 h-3 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)]"></div>
-                        Constraints & Rules (7)
-                    </li>
-                    <li class="flex items-center gap-2 text-slate-300 cursor-default">
-                        <div class="w-3 h-3 rounded-full bg-pink-500 shadow-[0_0_8px_rgba(236,72,153,0.8)]"></div>
-                        Products (4)
-                    </li>
-                </ul>
-            </div>
-
-            <div class="mt-auto hidden md:block">
-                <div class="bg-slate-800/50 rounded-lg p-4 border border-slate-700/50 text-xs text-slate-400 leading-relaxed">
-                    <i data-lucide="database" class="w-4 h-4 mb-2 text-primary"></i>
-                    Deep Knowledge Base: 30 Nodes and 40+ Connections spanning system architecture, business strategy, and AI personas.
-                </div>
-            </div>
-        </aside>
-
-        <!-- Graph Container -->
-        <section class="flex-1 relative w-full">
-            <div id="loading-overlay" class="absolute inset-0 bg-dark z-20 flex flex-col items-center justify-center">
-                <div class="w-12 h-12 border-4 border-slate-700 border-t-primary rounded-full animate-spin mb-4"></div>
-                <p class="text-slate-400 text-sm font-medium animate-pulse">Synthesizing Deep Memory...</p>
-            </div>
-
-            <div id="network-graph"></div>
-            
-            <!-- Graph Controls Overlay -->
-            <div class="absolute bottom-20 md:bottom-4 left-4 flex gap-2 z-10">
-                <button onclick="network.fit()" class="bg-slate-800/80 backdrop-blur hover:bg-slate-700 text-white p-2 rounded-md shadow-lg border border-slate-600 transition-colors" title="Fit to screen">
-                    <i data-lucide="maximize" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <!-- Indicator for mobile -->
-            <div class="absolute top-4 left-1/2 transform -translate-x-1/2 bg-slate-800/80 backdrop-blur px-3 py-1 rounded-full border border-slate-700 text-xs text-slate-300 z-10 md:hidden pointer-events-none shadow-lg">
-                Drag to pan • Pinch to zoom • Tap to select
-            </div>
-        </section>
-
-        <!-- Details Panel (Right Side Desktop / Bottom Sheet Mobile) -->
-        <aside id="details-panel" class="fixed md:relative inset-x-0 bottom-0 md:bottom-auto md:right-0 z-50 md:z-20 w-full md:w-80 h-[60vh] md:h-auto bg-dark md:border-l border-t md:border-t-0 border-slate-700 flex flex-col shrink-0 shadow-[0_-10px_25px_rgba(0,0,0,0.5)] md:shadow-2xl transform translate-y-full md:translate-y-0 transition-transform duration-300 ease-in-out rounded-t-3xl md:rounded-none">
-            
-            <!-- Mobile Drag Handle -->
-            <div class="w-full flex justify-center pt-3 pb-1 md:hidden">
-                <div class="w-12 h-1.5 bg-slate-600 rounded-full"></div>
-            </div>
-
-            <div class="p-4 md:p-5 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
-                <h2 class="font-semibold text-white flex items-center gap-2">
-                    <i data-lucide="cpu" class="w-4 h-4 text-primary"></i>
-                    Memory Extract
-                </h2>
-                <!-- Mobile Close Panel Button -->
-                <button id="close-panel-btn" class="md:hidden text-slate-400 hover:text-white bg-slate-800 rounded-full p-1 transition-colors">
-                    <i data-lucide="chevron-down" class="w-5 h-5"></i>
-                </button>
-            </div>
-            
-            <div class="p-4 md:p-5 overflow-y-auto flex-1" id="node-info-container">
-                <div class="flex flex-col items-center justify-center h-full text-slate-500 text-center space-y-3 pb-10 md:pb-0">
-                    <i data-lucide="mouse-pointer-click" class="w-10 h-10 opacity-30 mb-2"></i>
-                    <p class="text-sm font-medium">Graph is ready.</p>
-                    <p class="text-xs">Select a node on the canvas to inspect its embedded knowledge and directives.</p>
-                </div>
-            </div>
-        </aside>
-
+        <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-tight mb-6 max-w-4xl">
+            Engineering <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-brand-600">Elite SaaS</span> & <br/> Immersive Web Games.
+        </h1>
+        
+        <p class="text-lg sm:text-xl text-gray-400 max-w-2xl mb-10 leading-relaxed">
+            I am a Principal Engineer & UI/UX Strategist. I build secure, edge-optimized Cloudflare architectures, high-conversion interfaces, and cross-platform HTML5 multiplayer experiences.
+        </p>
+        
+        <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+            <a href="#projects" class="flex items-center justify-center gap-2 bg-white text-dark-900 px-8 py-3.5 rounded-md font-semibold hover:bg-gray-100 transition-all">
+                View My Work
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+            <a href="#contact" class="flex items-center justify-center gap-2 bg-dark-800 border border-dark-700 text-white px-8 py-3.5 rounded-md font-semibold hover:bg-dark-700 transition-all">
+                Hire Me
+            </a>
+        </div>
     </main>
 
-    <!-- App Logic -->
+    <!-- Philosophy Section (Lean MVP & Growth) -->
+    <section id="philosophy" class="py-20 bg-dark-800/50 border-y border-dark-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-6">Research First. <br/><span class="text-brand-500">Code Second.</span></h2>
+                    <p class="text-gray-400 mb-6 leading-relaxed">
+                        As a Product Manager and Growth Marketer at heart, I enforce the Lean MVP methodology. I ruthlessly cut feature creep to focus on user acquisition, SEO, and delivering immediate value.
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-circle" class="w-6 h-6 text-brand-500 flex-shrink-0 mt-0.5"></i>
+                            <div>
+                                <h4 class="font-semibold text-white">Low Cognitive Load UI</h4>
+                                <p class="text-sm text-gray-400 mt-1">Accessible, high-conversion, modern interfaces designed with Tailwind CSS.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-circle" class="w-6 h-6 text-brand-500 flex-shrink-0 mt-0.5"></i>
+                            <div>
+                                <h4 class="font-semibold text-white">Production-Ready Edge Code</h4>
+                                <p class="text-sm text-gray-400 mt-1">Secure, performant architectures deployed on Cloudflare Workers, Pages, and D1.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-circle" class="w-6 h-6 text-brand-500 flex-shrink-0 mt-0.5"></i>
+                            <div>
+                                <h4 class="font-semibold text-white">Conversion-Driven Copy</h4>
+                                <p class="text-sm text-gray-400 mt-1">Selling solutions, not just features, to drive audience interaction.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="relative">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-brand-500/20 to-transparent rounded-xl blur-2xl"></div>
+                    <div class="bg-dark-900 border border-dark-700 rounded-xl p-6 relative glow-effect font-mono text-sm text-gray-300">
+                        <div class="flex items-center gap-2 mb-4 border-b border-dark-800 pb-3">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span class="ml-2 text-gray-500">src/strategy.ts</span>
+                        </div>
+                        <pre class="overflow-x-auto"><code><span class="text-pink-500">const</span> <span class="text-blue-400">buildSaaS</span> = (<span class="text-orange-300">idea</span>) => {
+  <span class="text-gray-500">// 1. Validate & Research</span>
+  <span class="text-pink-500">if</span> (!idea.<span class="text-blue-200">solvesRealProblem</span>) <span class="text-pink-500">return</span> <span class="text-orange-300">false</span>;
+
+  <span class="text-gray-500">// 2. Enforce Lean MVP</span>
+  <span class="text-pink-500">const</span> mvp = idea.<span class="text-blue-400">features</span>.<span class="text-blue-400">filter</span>(f => f.isCore);
+  
+  <span class="text-gray-500">// 3. Deploy to Edge</span>
+  <span class="text-pink-500">return</span> Cloudflare.<span class="text-blue-400">deploy</span>({
+    frontend: <span class="text-green-400">'Tailwind UI'</span>,
+    backend: <span class="text-green-400">'Workers + D1'</span>,
+    features: mvp
+  });
+};</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Expertise Section -->
+    <section id="expertise" class="py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">Areas of Expertise</h2>
+            <p class="text-gray-400 text-lg">A robust tech stack and security-first approach to create reliable experiences that scale with audience demand.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Cloudflare -->
+            <div class="bg-dark-800/40 border border-dark-700 p-8 rounded-xl hover:bg-dark-800 transition-all hover:-translate-y-1 group">
+                <div class="bg-dark-900 w-14 h-14 rounded-lg flex items-center justify-center mb-6 border border-dark-700 group-hover:border-brand-500 transition-colors">
+                    <i data-lucide="cloud-lightning" class="w-7 h-7 text-brand-500"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-white">Edge Engineering</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Highly performant, cost-effective APIs utilizing Cloudflare Workers, Pages, and D1 databases.</p>
+            </div>
+
+            <!-- HTML5 Games -->
+            <div class="bg-dark-800/40 border border-dark-700 p-8 rounded-xl hover:bg-dark-800 transition-all hover:-translate-y-1 group">
+                <div class="bg-dark-900 w-14 h-14 rounded-lg flex items-center justify-center mb-6 border border-dark-700 group-hover:border-brand-500 transition-colors">
+                    <i data-lucide="gamepad-2" class="w-7 h-7 text-brand-500"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-white">HTML5 Games</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Responsive, cross-platform multiplayer browser games designed to boost audience interaction.</p>
+            </div>
+
+            <!-- UI/UX -->
+            <div class="bg-dark-800/40 border border-dark-700 p-8 rounded-xl hover:bg-dark-800 transition-all hover:-translate-y-1 group">
+                <div class="bg-dark-900 w-14 h-14 rounded-lg flex items-center justify-center mb-6 border border-dark-700 group-hover:border-brand-500 transition-colors">
+                    <i data-lucide="layout" class="w-7 h-7 text-brand-500"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-white">UI/UX Strategy</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Accessible (WCAG), low-cognitive-load design systems optimized for high conversion rates.</p>
+            </div>
+
+            <!-- Telegram Bots -->
+            <div class="bg-dark-800/40 border border-dark-700 p-8 rounded-xl hover:bg-dark-800 transition-all hover:-translate-y-1 group">
+                <div class="bg-dark-900 w-14 h-14 rounded-lg flex items-center justify-center mb-6 border border-dark-700 group-hover:border-brand-500 transition-colors">
+                    <i data-lucide="bot" class="w-7 h-7 text-brand-500"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-white">Advanced Bots</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">High-quality Telegram bots with sleek styling, advanced logic, and rich feature sets.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Selected Works -->
+    <section id="projects" class="py-24 bg-dark-800/30 border-y border-dark-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Featured Architecture</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Project 1 -->
+                <div class="group relative bg-dark-900 rounded-xl overflow-hidden border border-dark-700 flex flex-col h-full">
+                    <div class="h-48 bg-dark-800 border-b border-dark-700 flex items-center justify-center relative overflow-hidden p-6">
+                        <!-- Abstract placeholder for project image -->
+                        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3N2Zz4=')] opacity-50"></div>
+                        <i data-lucide="server" class="w-16 h-16 text-dark-700 group-hover:scale-110 group-hover:text-brand-500 transition-all duration-500 relative z-10"></i>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-2xl font-bold text-white group-hover:text-brand-400 transition-colors">SaaS MVP on Edge</h3>
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                                <i data-lucide="external-link" class="w-5 h-5"></i>
+                            </a>
+                        </div>
+                        <p class="text-gray-400 mb-6 flex-grow">A high-conversion SaaS platform deployed entirely on Cloudflare's edge network. Utilizes Workers for routing, Pages for the Tailwind frontend, and D1 for global, low-latency database access. Built with a ruthless focus on core features.</p>
+                        <div class="flex flex-wrap gap-2 mt-auto">
+                            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-dark-800 text-gray-300 border border-dark-700">Cloudflare Workers</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-dark-800 text-gray-300 border border-dark-700">D1</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-dark-800 text-gray-300 border border-dark-700">Tailwind CSS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="group relative bg-dark-900 rounded-xl overflow-hidden border border-dark-700 flex flex-col h-full">
+                    <div class="h-48 bg-dark-800 border-b border-dark-700 flex items-center justify-center relative overflow-hidden p-6">
+                        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3N2Zz4=')] opacity-50"></div>
+                        <i data-lucide="swords" class="w-16 h-16 text-dark-700 group-hover:scale-110 group-hover:text-brand-500 transition-all duration-500 relative z-10"></i>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-2xl font-bold text-white group-hover:text-brand-400 transition-colors">Cross-Platform Multiplayer</h3>
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                                <i data-lucide="external-link" class="w-5 h-5"></i>
+                            </a>
+                        </div>
+                        <p class="text-gray-400 mb-6 flex-grow">An engaging, socially-driven HTML5 browser game. Designed for responsive performance across mobile, desktop, and tablets. Implements secure WebSocket connections for real-time multiplayer interactions.</p>
+                        <div class="flex flex-wrap gap-2 mt-auto">
+                            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-dark-800 text-gray-300 border border-dark-700">HTML5 Canvas</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-dark-800 text-gray-300 border border-dark-700">WebSockets</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-dark-800 text-gray-300 border border-dark-700">Game Design</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact / CTA -->
+    <section id="contact" class="py-32 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center">
+        <i data-lucide="zap" class="w-12 h-12 text-brand-500 mx-auto mb-6"></i>
+        <h2 class="text-4xl md:text-5xl font-bold mb-6 tracking-tight">Ready to build something lean?</h2>
+        <p class="text-xl text-gray-400 mb-10">Whether it's a high-performance SaaS MVP, an engaging HTML5 game, or an advanced Telegram Bot, let's architect a solution that scales.</p>
+        
+        <form id="contactForm" class="max-w-md mx-auto text-left space-y-4 relative">
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-400 mb-1">Email Address</label>
+                <input type="email" id="email" required class="w-full bg-dark-800 border border-dark-700 rounded-md px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all placeholder-gray-600" placeholder="founder@startup.com">
+            </div>
+            <div>
+                <label for="message" class="block text-sm font-medium text-gray-400 mb-1">Project Details</label>
+                <textarea id="message" rows="4" required class="w-full bg-dark-800 border border-dark-700 rounded-md px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all placeholder-gray-600" placeholder="I need a Cloudflare optimized MVP..."></textarea>
+            </div>
+            <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3.5 px-4 rounded-md transition-all flex justify-center items-center gap-2 group">
+                Send Request
+                <i data-lucide="send" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+            
+            <!-- Success Message (Hidden by default) -->
+            <div id="successMsg" class="hidden absolute inset-0 bg-dark-900/95 backdrop-blur flex-col items-center justify-center border border-green-500/30 rounded-md">
+                <i data-lucide="check-circle" class="w-10 h-10 text-green-500 mb-2"></i>
+                <p class="text-white font-medium">Message received.</p>
+                <p class="text-gray-400 text-sm text-center px-4 mt-1">I'll get back to you with a lean strategy soon.</p>
+            </div>
+        </form>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-dark-800 bg-dark-900 py-12 text-center">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <i data-lucide="terminal" class="text-gray-500 w-5 h-5"></i>
+                <span class="font-bold text-gray-400 tracking-tight">DEV<span class="text-brand-500">.</span>OP</span>
+            </div>
+            <p class="text-gray-500 text-sm">
+                &copy; <span id="year"></span> Engineered with code & coffee.
+            </p>
+            <div class="flex gap-4">
+                <a href="#" class="text-gray-500 hover:text-white transition-colors"><i data-lucide="github" class="w-5 h-5"></i></a>
+                <a href="#" class="text-gray-500 hover:text-white transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                <a href="#" class="text-gray-500 hover:text-white transition-colors"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Initialize Icons and Interactivity -->
     <script>
+        // Initialize Lucide Icons
         lucide.createIcons();
 
-        // ---------------------------------------------------------
-        // 1. DATA KNOWLEDGE GRAPH (Extracted + Expanded Context 3.0)
-        // ---------------------------------------------------------
-        const memoryData = {
-            1: { title: "User (The Founder)", type: "Core Identity", description: "The visionary and primary driver. Based in Mawna, Bangladesh. Operates as a SaaS founder and owner of a game development studio.", quotes: ["Act as my SaaS Co-Founder & Advisor.", "I run an HTML5 Game Agency."] },
-            2: { title: "AI Co-Founder", type: "Core Identity", description: "Multifaceted AI assistant configured by the user. Programmed to act as an elite team rather than a standard chatbot.", quotes: ["Direct, concise, and highly practical tone.", "Push back if ideas are too complex for a solo dev."] },
-            3: { title: "Juego Studios", type: "Business & Strategy", description: "HTML5 game development agency. Focuses on responsive, socially engaging browser games.", quotes: ["Craft engaging experiences that boost product visibility."] },
-            4: { title: "Cloudflare Engineer", type: "Tech Stack", description: "Elite level expertise in edge computing, distributed systems, Workers, Pages, and Edge infrastructure.", quotes: ["Research First, Code Second.", "Deploy on Cloudflare architecture."] },
-            5: { title: "UI/UX & Design", type: "Tech Stack", description: "Focus on Tailwind CSS, responsive design, human-computer interaction, and high-conversion interfaces.", quotes: ["Design accessible, high-conversion, modern interfaces."] },
-            6: { title: "PM & Growth", type: "Business & Strategy", description: "Focus on Lean MVP, SEO, user acquisition, monetization, and preventing feature creep.", quotes: ["Ruthlessly cut feature creep.", "Focus on selling solutions via strong copywriting."] },
-            7: { title: "Multiplayer Games", type: "Products", description: "Responsive, immersive games running smoothly across all devices. Requires low-latency infrastructure.", quotes: ["Create reliable multiplayer experiences that scale."] },
-            8: { title: "Telegram Bots", type: "Products", description: "High-quality bots requiring advanced logic, Telegram Mini-Apps (TMA), and styling from day one.", quotes: ["Maintain high code quality, advanced logic, and good features from the start."] },
-            9: { title: "Language Rules", type: "Constraints & Rules", description: "Strict separation of communication languages to optimize development speed.", quotes: ["Explain concepts in Bengali.", "Keep all actual codebase content entirely in English."] },
-            10: { title: "Phaser.js / Canvas", type: "Tech Stack", description: "Primary engines/technologies used for building HTML5 browser games for the agency.", quotes: ["Use lightweight web technologies for games."] },
-            11: { title: "Cloudflare D1 & KV", type: "Tech Stack", description: "Serverless SQL database and key-value storage used for SaaS and Telegram Bot backends.", quotes: ["Store bot states and user data seamlessly at the edge."] },
-            12: { title: "Hono.js Framework", type: "Tech Stack", description: "Ultrafast web framework for the Edge. Often paired with Cloudflare Workers for building robust APIs.", quotes: ["Write backend API using Hono.js on Cloudflare."] },
-            13: { title: "Monetization Strategy", type: "Business & Strategy", description: "Implementing subscription models, Stripe integration, and Ads for both software tools and games.", quotes: ["Build scalable revenue models for MVP."] },
-            14: { title: "Clean Code", type: "Constraints & Rules", description: "Requirement for production-ready, modular, and maintainable code without markdown hallucination.", quotes: ["Write secure, production-ready code."] },
-            15: { title: "Webhooks Architecture", type: "Tech Stack", description: "Event-driven architecture crucial for Telegram Bot updates and payment gateways.", quotes: ["Setup reliable webhook listeners for the bot."] },
-            16: { title: "Security & CORS", type: "Constraints & Rules", description: "Strict handling of API keys, environment variables, and cross-origin resource sharing.", quotes: ["Ensure APIs are secured and CORS is properly configured."] },
-            17: { title: "Edge Strategy", type: "Business & Strategy", description: "The overarching architectural strategy: moving compute and data as close to the user as possible.", quotes: ["Serverless first approach to minimize devops overhead."] },
-            18: { title: "Mawna Context (BD)", type: "Core Identity", description: "The geographic operating base of the user. Influences timezone handling, locale perspectives, and market approaches.", quotes: ["Current time is Friday, June 5, 2026. Remember location is Mawna."] },
+        // Set Current Year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Handle Contact Form Submission (Mock functionality for UI demonstration)
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
             
-            19: { title: "Single-File Mandate", type: "Constraints & Rules", description: "A critical system rule. All HTML, CSS, and JS logic must be generated within a single, cohesive file to ensure immediate playability in the preview environment.", quotes: ["All code must be in 1 file.", "NEVER generate separate .css or .js files."] },
-            20: { title: "No Placeholders", type: "Constraints & Rules", description: "Prohibition of lazy coding. Every function and block of code must be fully written out and implemented.", quotes: ["Never use ... placeholders.", "Code within files must be self-contained and runnable."] },
-            21: { title: "Interactive Canvas IDE", type: "Core Identity", description: "The collaborative environment where code is previewed instantly, influencing how code is formatted and tested.", quotes: ["Editor has a Preview button that can show React, Angular and HTML code."] },
-            22: { title: "WebSockets (Real-time)", type: "Tech Stack", description: "Technology stack used for low-latency, real-time data sync, primarily required for the multiplayer games architecture.", quotes: ["Crucial for real-time multiplayer features."] },
-            23: { title: "Telegram Mini Apps (TMA)", type: "Products", description: "Advanced web views embedded directly inside Telegram, blurring the line between web apps and chatbots.", quotes: ["TMA styling and logic from day one."] },
-            24: { title: "Physics Engines", type: "Tech Stack", description: "Utilizing Cannon.js or Matter.js to handle gravity, collisions, and physical interactions within HTML5 games.", quotes: ["Use Cannon.js for physics simulations."] },
-            25: { title: "Three.js / WebGL", type: "Tech Stack", description: "Libraries used for rendering 2D/3D graphics, particles, and complex visual simulations in the browser.", quotes: ["Use three.js for any 3D or 2D simulations."] },
-            26: { title: "UI Progress Markers", type: "Constraints & Rules", description: "Mandatory commented markers required for the IDE's step-by-step loading animation to function correctly.", quotes: ["Insert a marker before every major logical block.", "Aim for a marker every 15-20 lines."] },
-            27: { title: "SVG & Emojis Assets", type: "Tech Stack", description: "Preference for inline generated graphics (SVGs or Emojis) instead of external image URLs to prevent broken links.", quotes: ["Always try to create SVG assets instead of image URLs."] },
-            28: { title: "Adaptive Design", type: "Business & Strategy", description: "Design philosophy ensuring the application works flawlessly across mobile phones, tablets, and massive desktop screens.", quotes: ["Aesthetics are crucial. Make it look amazing, especially on mobile."] },
-            29: { title: "AI System Prompts", type: "Core Identity", description: "The invisible bedrock of rules, personas, and behavioral constraints that define the AI's boundaries.", quotes: ["You are Gemini... Respond based on whether the user would like a substantial response."] },
-            30: { title: "No Alerts Policy", type: "Constraints & Rules", description: "Strict prohibition of native browser alert() or confirm() popups which disrupt the IDE environment.", quotes: ["Do not use alert() and confirm() under any circumstances."] }
-        };
-
-        const nodes = new vis.DataSet([
-            // Core Identity
-            { id: 1, label: 'User\n(Founder)', group: 'core', value: 45 },
-            { id: 2, label: 'AI Co-Founder', group: 'core', value: 40 },
-            { id: 18, label: 'Mawna\n(Base)', group: 'core', value: 20 },
-            { id: 21, label: 'Interactive\nIDE', group: 'core', value: 25 },
-            { id: 29, label: 'System\nPrompts', group: 'core', value: 30 },
+            // Loading state
+            btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Processing...';
+            lucide.createIcons();
             
-            // Business & Strategy
-            { id: 3, label: 'Juego Studios', group: 'business', value: 35 },
-            { id: 6, label: 'PM & Growth', group: 'business', value: 25 },
-            { id: 13, label: 'Monetization', group: 'business', value: 20 },
-            { id: 17, label: 'Edge Strategy', group: 'business', value: 25 },
-            { id: 28, label: 'Adaptive\nDesign', group: 'business', value: 25 },
-            
-            // Tech Stack
-            { id: 4, label: 'CF Engineer', group: 'tech', value: 35 },
-            { id: 5, label: 'UI/UX Design', group: 'tech', value: 30 },
-            { id: 10, label: 'Phaser/Canvas', group: 'tech', value: 20 },
-            { id: 11, label: 'CF D1 & KV', group: 'tech', value: 25 },
-            { id: 12, label: 'Hono.js', group: 'tech', value: 20 },
-            { id: 15, label: 'Webhooks', group: 'tech', value: 20 },
-            { id: 22, label: 'WebSockets', group: 'tech', value: 25 },
-            { id: 24, label: 'Physics\nEngines', group: 'tech', value: 15 },
-            { id: 25, label: 'Three.js\nWebGL', group: 'tech', value: 20 },
-            { id: 27, label: 'SVG Assets', group: 'tech', value: 15 },
-            
-            // Products
-            { id: 7, label: 'Multiplayer\nGames', group: 'product', value: 35 },
-            { id: 8, label: 'Telegram\nBots', group: 'product', value: 35 },
-            { id: 23, label: 'Telegram\nMini Apps', group: 'product', value: 30 },
-            
-            // Rules & Constraints
-            { id: 9, label: 'Language\nRules', group: 'rules', value: 25 },
-            { id: 14, label: 'Clean Code', group: 'rules', value: 25 },
-            { id: 16, label: 'Security/CORS', group: 'rules', value: 20 },
-            { id: 19, label: 'Single-File\nMandate', group: 'rules', value: 30 },
-            { id: 20, label: 'No\nPlaceholders', group: 'rules', value: 25 },
-            { id: 26, label: 'Progress\nMarkers', group: 'rules', value: 20 },
-            { id: 30, label: 'No Alerts', group: 'rules', value: 20 }
-        ]);
-
-        const edges = new vis.DataSet([
-            // Core connections
-            { from: 1, to: 2, label: 'Configures', arrows: 'to', dashes: true },
-            { from: 1, to: 18, label: 'Located In', arrows: 'to' },
-            { from: 1, to: 3, label: 'Owns', arrows: 'to' },
-            { from: 29, to: 2, label: 'Dictates', arrows: 'to' },
-            { from: 21, to: 1, label: 'Environment', dashes: true },
-            
-            // AI Personas
-            { from: 2, to: 4, label: 'Acts As' },
-            { from: 2, to: 5, label: 'Acts As' },
-            { from: 2, to: 6, label: 'Acts As' },
-            
-            // Business -> Tech/Product
-            { from: 3, to: 7, label: 'Develops', arrows: 'to' },
-            { from: 3, to: 10, label: 'Builds With' },
-            { from: 3, to: 28, label: 'Requires' },
-            { from: 6, to: 13, label: 'Drives', arrows: 'to' },
-            
-            // Engineering Map
-            { from: 4, to: 17, label: 'Executes' },
-            { from: 4, to: 11, label: 'Uses' },
-            { from: 4, to: 12, label: 'Codes In' },
-            { from: 4, to: 16, label: 'Secures' },
-            
-            // Design Map
-            { from: 5, to: 28, label: 'Focuses On' },
-            { from: 5, to: 27, label: 'Prefers' },
-            { from: 28, to: 23, label: 'Applies To' },
-            
-            // Game Dev Depth
-            { from: 7, to: 22, label: 'Needs' },
-            { from: 7, to: 25, label: 'Rendered By' },
-            { from: 7, to: 24, label: 'Uses', dashes: true },
-            { from: 10, to: 25, label: 'Pairs With' },
-            
-            // Telegram Bot Depth
-            { from: 1, to: 8, label: 'Requests', arrows: 'to' },
-            { from: 8, to: 15, label: 'Relies On' },
-            { from: 8, to: 23, label: 'Expands To', arrows: 'to', width: 2 },
-            { from: 12, to: 8, label: 'Powers API' },
-            { from: 23, to: 11, label: 'Stores State' },
-            
-            // System Rules Matrix (Heavily Interconnected)
-            { from: 29, to: 19, label: 'Mandates' },
-            { from: 29, to: 20, label: 'Mandates' },
-            { from: 29, to: 26, label: 'Mandates' },
-            { from: 29, to: 30, label: 'Mandates' },
-            
-            { from: 14, to: 19, label: 'Includes' },
-            { from: 14, to: 20, label: 'Includes' },
-            { from: 21, to: 30, label: 'Enforces' },
-            { from: 2, to: 9, label: 'Obeys' },
-            { from: 1, to: 9, label: 'Enforces' }
-        ]);
-
-        const container = document.getElementById('network-graph');
-        const data = { nodes: nodes, edges: edges };
-        
-        const options = {
-            nodes: {
-                shape: 'dot',
-                font: { color: '#f8fafc', size: 12, face: 'Inter, sans-serif', multi: 'html' },
-                borderWidth: 2,
-                shadow: { enabled: true, color: 'rgba(0,0,0,0.6)', size: 10, x: 0, y: 5 }
-            },
-            edges: {
-                width: 1.5,
-                color: { color: '#475569', highlight: '#94a3b8' },
-                font: { color: '#94a3b8', size: 10, align: 'middle', strokeWidth: 0, background: '#0f172a' },
-                smooth: { type: 'continuous', roundness: 0.5 }
-            },
-            groups: {
-                core: { color: { background: '#3b82f6', border: '#60a5fa', highlight: { background: '#2563eb', border: '#93c5fd' } } },
-                business: { color: { background: '#8b5cf6', border: '#a78bfa', highlight: { background: '#7c3aed', border: '#c4b5fd' } } },
-                tech: { color: { background: '#10b981', border: '#34d399', highlight: { background: '#059669', border: '#6ee7b7' } } },
-                rules: { color: { background: '#f59e0b', border: '#fbbf24', highlight: { background: '#d97706', border: '#fcd34d' } }, shape: 'hexagon' },
-                product: { color: { background: '#ec4899', border: '#f472b6', highlight: { background: '#db2777', border: '#fbcfe8' } } }
-            },
-            physics: {
-                forceAtlas2Based: {
-                    gravitationalConstant: -120, // Increased repulsion for 30 nodes
-                    centralGravity: 0.005,
-                    springLength: 200, // Longer springs to spread out
-                    springConstant: 0.04
-                },
-                maxVelocity: 40,
-                solver: 'forceAtlas2Based',
-                timestep: 0.30,
-                stabilization: { 
-                    enabled: true,
-                    iterations: 200,
-                    updateInterval: 25
-                }
-            },
-            interaction: {
-                hover: true,
-                tooltipDelay: 200,
-                zoomView: true,
-                dragView: true,
-                hideEdgesOnDrag: true // Improves performance on mobile when dragging
-            }
-        };
-
-        const network = new vis.Network(container, data, options);
-
-        // Hide loading overlay once stabilization is done
-        network.once("stabilizationIterationsDone", function() {
-            const overlay = document.getElementById('loading-overlay');
-            overlay.style.opacity = '0';
-            setTimeout(() => overlay.style.display = 'none', 500);
-            network.fit();
-        });
-
-        // Adjust graph fit on window resize
-        window.addEventListener('resize', () => {
-            network.fit();
-        });
-
-        // Responsive UI Logic
-        const leftSidebar = document.getElementById('left-sidebar');
-        const rightPanel = document.getElementById('details-panel');
-        const menuBtn = document.getElementById('menu-btn');
-        const closeMenuBtn = document.getElementById('close-menu-btn');
-        const closePanelBtn = document.getElementById('close-panel-btn');
-        const mobileBackdrop = document.getElementById('mobile-backdrop');
-        const infoContainer = document.getElementById('node-info-container');
-
-        function toggleSidebar() {
-            const isOpen = leftSidebar.classList.contains('sidebar-open');
-            if (isOpen) {
-                leftSidebar.classList.remove('sidebar-open', 'translate-x-0');
-                leftSidebar.classList.add('-translate-x-full');
-                hideBackdrop();
-            } else {
-                leftSidebar.classList.remove('-translate-x-full');
-                leftSidebar.classList.add('sidebar-open', 'translate-x-0');
-                showBackdrop();
-            }
-        }
-
-        function openDetailsPanel() {
-            if(window.innerWidth < 768) {
-                rightPanel.classList.remove('translate-y-full');
-                rightPanel.classList.add('bottom-sheet-open');
-            }
-        }
-
-        function closeDetailsPanel() {
-            if(window.innerWidth < 768) {
-                rightPanel.classList.remove('bottom-sheet-open');
-                rightPanel.classList.add('translate-y-full');
-                network.unselectAll();
-            }
-        }
-
-        function showBackdrop() {
-            mobileBackdrop.classList.remove('hidden');
-            setTimeout(() => mobileBackdrop.classList.remove('opacity-0'), 10);
-        }
-
-        function hideBackdrop() {
-            mobileBackdrop.classList.add('opacity-0');
-            setTimeout(() => mobileBackdrop.classList.add('hidden'), 300);
-            closeDetailsPanel();
-        }
-
-        menuBtn.addEventListener('click', toggleSidebar);
-        closeMenuBtn.addEventListener('click', toggleSidebar);
-        closePanelBtn.addEventListener('click', closeDetailsPanel);
-        mobileBackdrop.addEventListener('click', () => {
-            if (leftSidebar.classList.contains('sidebar-open')) toggleSidebar();
-            closeDetailsPanel();
-        });
-
-        // Swipe down to close bottom sheet on mobile (Simple implementation)
-        let touchStartY = 0;
-        rightPanel.addEventListener('touchstart', e => touchStartY = e.changedTouches[0].screenY);
-        rightPanel.addEventListener('touchend', e => {
-            if (e.changedTouches[0].screenY - touchStartY > 50) closeDetailsPanel();
-        });
-
-        network.on("click", function (params) {
-            if (params.nodes.length > 0) {
-                const nodeId = params.nodes[0];
-                const nodeData = memoryData[nodeId];
+            setTimeout(() => {
+                // Show success overlay
+                document.getElementById('successMsg').classList.remove('hidden');
+                document.getElementById('successMsg').classList.add('flex');
                 
-                if (nodeData) {
-                    openDetailsPanel();
-
-                    // Map groups to specific icons
-                    let groupIcon = 'box';
-                    const group = nodes.get(nodeId).group;
-                    if(group === 'core') groupIcon = 'user';
-                    if(group === 'business') groupIcon = 'trending-up';
-                    if(group === 'tech') groupIcon = 'terminal';
-                    if(group === 'rules') groupIcon = 'shield-alert';
-                    if(group === 'product') groupIcon = 'smartphone';
-
-                    let quotesHtml = '';
-                    if (nodeData.quotes && nodeData.quotes.length > 0) {
-                        quotesHtml = nodeData.quotes.map(q => 
-                            `<blockquote class="border-l-2 border-primary pl-3 py-1.5 my-2 text-xs md:text-sm italic text-slate-300 bg-slate-800/40 rounded-r">"${q}"</blockquote>`
-                        ).join('');
-                    }
-
-                    infoContainer.innerHTML = `
-                        <div class="animate-fade-in space-y-4 md:space-y-5 pb-8 md:pb-0">
-                            <div>
-                                <span class="px-2 py-1 bg-slate-800 text-primary text-[10px] md:text-xs rounded uppercase font-bold tracking-wider border border-slate-700 inline-flex items-center gap-1 mb-2 md:mb-3">
-                                    <i data-lucide="${groupIcon}" class="w-3 h-3"></i> ${nodeData.type}
-                                </span>
-                                <h3 class="text-lg md:text-xl font-bold text-white mb-2 leading-tight">${nodeData.title}</h3>
-                                <div class="h-1 w-12 bg-gradient-to-r from-primary to-accent rounded"></div>
-                            </div>
-                            
-                            <div class="text-slate-300 text-sm leading-relaxed bg-slate-800/20 p-3 rounded-lg border border-slate-700/50">
-                                <p class="text-sm text-slate-300">${nodeData.description}</p>
-                            </div>
-
-                            ${quotesHtml ? `
-                            <div>
-                                <h4 class="text-slate-400 font-semibold mb-2 text-xs uppercase tracking-wider flex items-center gap-2">
-                                    <i data-lucide="message-square" class="w-3 h-3"></i> Core Directives
-                                </h4>
-                                ${quotesHtml}
-                            </div>
-                            ` : ''}
-                            
-                            <div class="pt-2 text-xs text-slate-500 flex justify-between items-center border-t border-slate-800/50 mt-4">
-                                <span>ID: Node-${nodeId}</span>
-                                <span>Connections: ${network.getConnectedEdges(nodeId).length}</span>
-                            </div>
-                        </div>
-                    `;
+                // Reset after 3 seconds
+                setTimeout(() => {
+                    document.getElementById('successMsg').classList.add('hidden');
+                    document.getElementById('successMsg').classList.remove('flex');
+                    this.reset();
+                    btn.innerHTML = originalText;
                     lucide.createIcons();
-                }
-            } else {
-                closeDetailsPanel();
-                if(window.innerWidth >= 768) {
-                    infoContainer.innerHTML = `
-                        <div class="flex flex-col items-center justify-center h-full text-slate-500 text-center space-y-3">
-                            <i data-lucide="mouse-pointer-click" class="w-10 h-10 opacity-30"></i>
-                            <p class="text-sm font-medium">Graph Canvas</p>
-                            <p class="text-xs">Select a node on the canvas to inspect its embedded knowledge and directives.</p>
-                        </div>
-                    `;
-                    lucide.createIcons();
-                }
-            }
+                }, 3000);
+            }, 1000);
         });
-
-        // Fade-in animation style
-        const style = document.createElement('style');
-        style.innerHTML = `
-            @keyframes fadeIn {
-                from { opacity: 0; transform: translateY(5px); }
-                to { opacity: 1; transform: translateY(0); }
-            }
-            .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-        `;
-        document.head.appendChild(style);
-
     </script>
 </body>
 </html>
